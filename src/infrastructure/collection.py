@@ -1,4 +1,4 @@
-"""作者名单和研究原文的本地 SQLite 存储。"""
+"""研究原文的本地 SQLite 存储。"""
 
 import json
 import sqlite3
@@ -25,11 +25,6 @@ def database():
     with sqlite3.connect(PROJECT_DATA_ROOT / "analysis.sqlite") as connection:
         connection.row_factory = sqlite3.Row
         connection.executescript("""
-        CREATE TABLE IF NOT EXISTS authors (
-            sec_user_id TEXT PRIMARY KEY, profile_url TEXT NOT NULL,
-            display_name TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-            updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-        );
         CREATE TABLE IF NOT EXISTS scripts (
             aweme_id TEXT PRIMARY KEY, payload TEXT NOT NULL,
             created_at TEXT DEFAULT CURRENT_TIMESTAMP
@@ -38,51 +33,21 @@ def database():
         yield connection
 
 
-def list_source_authors() -> list[dict]:
-    """按添加顺序返回作者名单。"""
-    with database() as connection:
-        return [
-            dict(row)
-            for row in connection.execute(
-                "SELECT * FROM authors ORDER BY created_at, sec_user_id"
-            )
-        ]
-
-
-def add_source_author(
-    *, sec_user_id: str, profile_url: str, display_name: str = ""
-) -> dict:
-    """保存作者主页和显示名。"""
-    with database() as connection:
-        connection.execute(
-            "INSERT INTO authors(sec_user_id,profile_url,display_name) VALUES(?,?,?) "
-            "ON CONFLICT(sec_user_id) DO UPDATE SET profile_url=excluded.profile_url, "
-            "display_name=excluded.display_name,updated_at=CURRENT_TIMESTAMP",
-            (sec_user_id, profile_url, display_name),
-        )
-        return dict(
-            connection.execute(
-                "SELECT * FROM authors WHERE sec_user_id=?", (sec_user_id,)
-            ).fetchone()
-        )
-
-
-def remove_source_author(sec_user_id: str) -> dict:
-    """删除作者名单中的一位作者。"""
-    with database() as connection:
-        row = connection.execute(
-            "SELECT * FROM authors WHERE sec_user_id=?", (sec_user_id,)
-        ).fetchone()
-        if row is None:
-            raise ValueError("作者不存在")
-        connection.execute("DELETE FROM authors WHERE sec_user_id=?", (sec_user_id,))
-        return dict(row)
-
-
 def list_saved_script_ids() -> list[str]:
     """返回已保存作品标识，供采集去重。"""
     with database() as connection:
         return [row[0] for row in connection.execute("SELECT aweme_id FROM scripts")]
+
+
+def load_saved_scripts(work_ids: list[str]) -> dict[str, dict]:
+    """按作品ID读取已有原文，供重复研究时复用。"""
+    with database() as connection:
+        records = {}
+        for work_id in work_ids:
+            row = connection.execute("SELECT payload FROM scripts WHERE aweme_id=?", (work_id,)).fetchone()
+            if row:
+                records[work_id] = json.loads(row[0])
+        return records
 
 
 def save_transcribed_scripts(records: list[dict]) -> dict:

@@ -1,4 +1,4 @@
-"""视频下载、转写、指标和任务查询工具。"""
+"""视频下载、转写和任务查询工具。"""
 
 from fastmcp import FastMCP
 from typing import Annotated, Literal, Callable
@@ -6,7 +6,7 @@ from types import ModuleType
 from pydantic import Field, JsonValue
 from mcp.types import ToolAnnotations
 from fastmcp.dependencies import Depends
-from ..dependencies import get_media, get_metrics, get_task_reader
+from ..dependencies import get_media, get_task_reader
 
 
 def register_tools(mcp: FastMCP) -> None:
@@ -31,7 +31,9 @@ def register_tools(mcp: FastMCP) -> None:
             description="返回 task_id、task_path、status 和 poll_tool。通过 analysis_get_task 取得 result.video_path、平台、标题、描述、话题及封面地址；本工具只执行下载。"
         ),
     ]:
-        """将视频分享文字或链接下载为本地视频。
+        """把用户提供的视频链接或分享文字下载为本地文件，方便观看和研究作品。
+
+        需要提取口播时，将下载路径交给 analysis_transcribe_video。
 
         入参：
             share_text：视频链接或平台分享文字；支持抖音、快手、B站、微博、小红书、YouTube、TikTok、视频号等现有下载来源。
@@ -74,7 +76,9 @@ def register_tools(mcp: FastMCP) -> None:
             description="首次调用返回 task_id、task_path、status、poll_tool；任务成功后 result 包含 raw_text、segments、correction_prompt 和 transcription_path。提交校对文字时直接返回更新的记录、text_path 和 corrected_by_host 状态，保留原始识别文字，不重复识别。"
         ),
     ]:
-        """转写本地音视频，或保存宿主校对后的完整文字。
+        """把本地音视频中的讲话转成文字，并支持保存你校对后的版本。
+
+        首次识别需要 GROQ_API_KEY。校对后提交记录路径和完整文字，保存时保留原文，不重复识别。
 
         入参：
             media_path：首次识别时必填的本地音视频路径；保存校对结果时留空。
@@ -92,24 +96,6 @@ def register_tools(mcp: FastMCP) -> None:
             if "task_path" in result
             else result
         )
-
-    @mcp.tool(annotations=ToolAnnotations(openWorldHint=True))
-    def analysis_start_douyin_analysis(
-        *, service: Callable[..., dict] = Depends(get_metrics)
-    ) -> Annotated[
-        dict[str, JsonValue],
-        Field(
-            description="返回 task_id、task_path、status 和 poll_tool。通过 analysis_get_task 获取 result.observed_at、public_works 和 works；每条作品包含 work_id、title、published_at、duration_seconds、statistics、metrics。"
-        ),
-    ]:
-        """读取当前授权抖音账号的公开作品和平台原始指标。
-
-        入参：
-            无。账号由用户配置的 DY_CREATOR_COOKIES 决定。
-
-        出参：
-            返回 task_id、task_path、status 和 poll_tool。通过 analysis_get_task 获取 result.observed_at、public_works 和 works；每条作品包含 work_id、title、published_at、duration_seconds、statistics、metrics。"""
-        return {**service(), "poll_tool": "analysis_get_task"}
 
     @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=True))
     def analysis_get_task(

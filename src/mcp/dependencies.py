@@ -2,16 +2,10 @@
 
 from types import ModuleType
 from typing import Callable
-from media_analysis.services import authors, media, author_styles
+from media_analysis.services import media, author_styles, douyin_performance
 from media_analysis.services.collect_author_copies import start_author_collection
-from media_analysis.services.douyin_performance import start_analysis
 from media_analysis.infrastructure.hotspot_sources import fetch_hotspots
 from media_analysis.infrastructure.tasks import poll_task
-
-
-def get_authors() -> ModuleType:
-    """提供作者管理业务。"""
-    return authors
 
 
 def get_media() -> ModuleType:
@@ -29,9 +23,9 @@ def get_collection() -> Callable[..., dict]:
     return start_author_collection
 
 
-def get_metrics() -> Callable[..., dict]:
-    """提供抖音指标任务入口。"""
-    return start_analysis
+def get_douyin() -> ModuleType:
+    """提供抖音账号、粉丝和作品查询。"""
+    return douyin_performance
 
 
 def get_hotspots() -> Callable[..., dict]:
