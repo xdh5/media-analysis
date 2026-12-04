@@ -2,8 +2,7 @@
 
 from mcp.server.fastmcp import FastMCP
 
-from .tools import register_tools
-from .services.author_styles import read_methodology
+from .resources import register_resources
 
 mcp = FastMCP(
     "media-analysis",
@@ -21,5 +20,7 @@ mcp = FastMCP(
     "四个平台热点工具分别返回真实榜单、来源和采集时间，平台缺失数据不能视为共同热点。",
 )
 
-register_tools(mcp)
-mcp.resource("media-analysis://author-style/{name}", mime_type="text/markdown")(read_methodology)
+from .tools import register_tools
+
+register_tools()
+register_resources(mcp)

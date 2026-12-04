@@ -36,7 +36,7 @@ docker build -t media-analysis .
 docker run --rm -i --env-file .env -v "${PWD}/data:/app/data" -v "${PWD}/cache:/app/cache" media-analysis
 ```
 
-也可以使用本机 Python 3.12 与 FFmpeg，通过 `uv sync --locked` 安装，再以 `uv run --locked python -m media_analysis` 启动。
+也可以使用本机 Python 3.12 与 FFmpeg，通过 `uv sync --locked --no-editable` 安装，再以 `uv run --locked --no-editable python -m media_analysis` 启动。
 
 ## 💬 这样告诉 Agent
 
@@ -51,3 +51,19 @@ docker run --rm -i --env-file .env -v "${PWD}/data:/app/data" -v "${PWD}/cache:/
 作者名单和研究原文存入 `data/analysis.sqlite`，风格档案存入 `data/author-styles/`，下载和后台任务文件位于 `data/` 与 `cache/`。这些目录与 `.env` 已加入 Git 忽略规则。
 
 每位用户使用自己的配置和存储目录。工作目录可通过 `MEDIA_ANALYSIS_WORKSPACE` 指定。浏览器 Cookie 文件可放入 `data/download/cookies/`，按平台命名；其他可调项见 `.env.example`。
+
+## 🧩 源码分工
+
+```text
+src/
+├── mcp/              # 服务入口、工具注册与资源接口
+│   └── tools/        # 每个工具一个文件，说明用途、入参和出参
+├── services/         # 采集、转写和风格档案的业务操作
+├── infrastructure/   # 平台请求、本地存储、后台任务和资源读取
+├── schemas/          # 结构化数据模型
+├── prompts/          # 宿主使用的提示词和方法参考
+├── config.py         # 工作目录和环境变量
+└── errors.py         # 业务错误
+```
+
+工具以装饰器注册，类型注解自动生成接口 Schema。安装时将 `src/` 映射为 `media_analysis` 包，启动命令仍为 `python -m media_analysis`。

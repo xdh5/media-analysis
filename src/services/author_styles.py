@@ -74,7 +74,7 @@ def prepare_style(author, samples, limit=40):
     return {**result, "tag_samples": [tag_sample(row) for row in result["samples"]],
             "instructions": _prompt("author-style-distillation.md"),
             "methodology": json.loads(_prompt("style-alchemy/source.json")),
-            "references": [f"douyin-research://author-style/{name}" for name in ("analysis-framework", "style-profile-schema", "writing-skill-template")],
+            "references": [f"media-analysis://author-style/{name}" for name in ("analysis-framework", "style-profile-schema", "writing-skill-template")],
             "sample_quality": "少于15篇时按现有样本标注局限；ASR状态保留，不声称逐条校听"}
 
 

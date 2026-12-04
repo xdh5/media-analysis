@@ -15,10 +15,13 @@ dependencies = [
 ]
 
 [project.scripts]
-media-analysis = "media_analysis.__main__:main"
+media-analysis = "media_analysis.mcp.__main__:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/media_analysis"]
+only-include = ["src"]
+
+[tool.hatch.build.targets.wheel.sources]
+"src" = "media_analysis"
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "pyproject.toml", "uv.lock", "README.md", "LICENSE", "Dockerfile", ".env.example"]
