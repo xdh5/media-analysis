@@ -3,16 +3,22 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "media-collector"
+name = "media-analysis"
 version = "0.1.0"
-description = "媒体采集：下载视频、获取作者作品列表"
-license = { text = "MIT" }
-requires-python = ">=3.10"
+description = "媒体采集、转写、热点与作者风格分析工具"
+requires-python = ">=3.12"
 dependencies = [
-    "requests>=2.31",
-    "yt-dlp>=2024.0.0",
-    "python-dotenv>=1.0",
+    "mcp>=1.26,<2", "pydantic>=2.0", "requests>=2.31",
+    "python-dotenv>=1.0", "filelock>=3.16", "yt-dlp>=2024.0.0",
+    "beautifulsoup4>=4.12", "lxml>=5.3", "py-mini-racer>=0.6.0",
+    "PySocks>=1.7.1", "tzdata>=2025.2; sys_platform == 'win32'",
 ]
 
+[project.scripts]
+media-analysis = "media_analysis.__main__:main"
+
 [tool.hatch.build.targets.wheel]
-packages = ["core/download_video", "core/list_author_works", "core/media_collector"]
+packages = ["src/media_analysis"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "pyproject.toml", "uv.lock", "README.md", "LICENSE", "Dockerfile", ".env.example"]

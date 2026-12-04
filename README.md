@@ -1,38 +1,53 @@
-# media-collector
+# 🔎 Media Analysis
 
-媒体采集库。下载视频和获取作者作品列表都在 `core` 目录。
+媒体采集与分析 MCP：管理研究作者、下载作品、转写音视频、查看热点、读取抖音指标，以及保存作者风格档案。作者和主题由你选择。
 
-采用 MIT 许可证。
+## ✨ 能做什么
 
-## 入口
+| 能力 | 工具 |
+| --- | --- |
+| 管理作者名单 | `analysis_manage_authors` |
+| 按作者获取作品并转写保存 | `analysis_start_collection` |
+| 下载多平台视频 | `analysis_download_video` |
+| 转写与保存校对结果 | `analysis_transcribe_video` |
+| 读取自己抖音账号的作品指标 | `analysis_start_douyin_analysis` |
+| 查询后台任务 | `analysis_get_task` |
+| 准备作者风格样本 | `analysis_prepare_author_style` |
+| 保存、读取风格档案与选择默认作者 | `analysis_manage_author_styles` |
+| 读取随包提供的蒸馏方法 | `analysis_get_style_alchemy_reference` |
+| 查询四个平台的热点 | `hotspots_get_douyin`、`hotspots_get_kuaishou`、`hotspots_get_bilibili`、`hotspots_get_zhihu` |
 
-使用 uv 安装后即可导入：
+内容分析、错字校对和风格提炼由你的 Agent 完成，工具负责采集、校验与保存。
+
+## 🚀 快速开始
 
 ```powershell
-uv sync --no-editable
+git clone https://github.com/xdh5/media-analysis.git
+cd media-analysis
+Copy-Item .env.example .env
+docker build -t media-analysis .
 ```
 
-```python
-from download_video import download, DownloadError
-from list_author_works import list_author_works
+需要转写时，在 `.env` 填写 `GROQ_API_KEY`。需要采集抖音作者作品时填写 `DY_COOKIES`；自己账号的创作者指标使用独立的 `DY_CREATOR_COOKIES`。四个平台的热点查询无需登录。
+
+将以下 stdio 命令接入支持 MCP 的 Agent 客户端：
+
+```powershell
+docker run --rm -i --env-file .env -v "${PWD}/data:/app/data" -v "${PWD}/cache:/app/cache" media-analysis
 ```
 
-`download(share_text, output_path=None)` 解析分享文字或链接，下载为本地 mp4。
+也可以使用本机 Python 3.12 与 FFmpeg，通过 `uv sync --locked` 安装，再以 `uv run --locked python -m media_analysis` 启动。
 
-`list_author_works(profile_url, limit)` 按发布时间从新到旧返回作者作品。作品链接可再交给 `download`。
+## 💬 这样告诉 Agent
 
-## 目录
+> 把这位作者加入研究名单，获取最近十条视频并转写。
 
-```text
-core/
-├── download_video/       # 下载视频
-└── list_author_works/    # 获取作者作品列表
-```
+> 查询抖音、快手、B站和知乎热点，找出共同关注的话题。
 
-## 在 media-factory 中
+> 阅读我提供的作者样本，蒸馏写作风格并保存，以后可以继续读取。
 
-本仓库是 [media-factory](https://github.com/xdh5/media-factory) 的工作区依赖，路径为 `integrations/media-collector`。工厂通过 uv 安装发行包，直接调用 `download_video` 和 `list_author_works`。
+## 📦 数据保存在本机
 
-视频和 Cookie 默认写到当前工作目录的 `data/download/`，可通过 `MEDIA_COLLECTOR_WORKSPACE` 指定工作目录；环境配置默认读取工作目录的 `.env`，可通过 `MEDIA_COLLECTOR_ENV_FILE` 指定文件。显式环境变量优先于配置文件。
+作者名单和研究原文存入 `data/analysis.sqlite`，风格档案存入 `data/author-styles/`，下载和后台任务文件位于 `data/` 与 `cache/`。这些目录与 `.env` 已加入 Git 忽略规则。
 
-下载细节见 [core/download_video/download.md](core/download_video/download.md)。作者作品列表见 [core/list_author_works/list_author_works.md](core/list_author_works/list_author_works.md)。
+每位用户使用自己的配置和存储目录。工作目录可通过 `MEDIA_ANALYSIS_WORKSPACE` 指定。浏览器 Cookie 文件可放入 `data/download/cookies/`，按平台命名；其他可调项见 `.env.example`。

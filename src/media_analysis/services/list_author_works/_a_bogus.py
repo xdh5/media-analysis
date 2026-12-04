@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """作者主页作品接口使用的 a_bogus 纯算签名。"""
 
 import random as _rnd

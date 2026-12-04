@@ -11,10 +11,10 @@ _DEFAULTS = {
     ),
     "browser_version": "151.0.0.0",
     "engine_version": "151.0.0.0",
-    "screen_width": "2560",
-    "screen_height": "1440",
-    "cpu_core_num": "20",
-    "device_memory": "32",
+    "screen_width": "1920",
+    "screen_height": "1080",
+    "cpu_core_num": "8",
+    "device_memory": "8",
     "accept_language": "zh-CN,zh;q=0.9,en;q=0.8,zh-TW;q=0.7,ja;q=0.6",
 }
 

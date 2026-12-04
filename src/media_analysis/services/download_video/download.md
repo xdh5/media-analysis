@@ -1,6 +1,6 @@
 # 视频下载
 
-实现在 media-collector 子仓库的 `core/download_video`。工作流与 Agent 调用公开方法 `download`。
+共享下载实现位于 `mcp/douyin_research/services/download_video`。工作流复用公开方法 `download`；抖音研究 MCP 提供独立的多站点下载入口，只下载视频，不转写或入库。
 
 解析引擎移植自 [xingchen-video-download](https://github.com/xingchenyd/xingchen-video-download)，只保留其下载服务（yt-dlp 解析 + 访客 Cookie + 视频号元宝接口），未引入其 FastAPI 服务、前端页面与浏览器扫码登录。
 
@@ -8,7 +8,7 @@
 
 `download(share_text, output_path=None)`：解析分享口令或链接，下载到本地。返回 `platform`、`title`、`description`、`topics`、`video_id`、`video_path`、`cover_url`。标题、描述和话题都来自平台原文。分轨视频（独立音轨）会自动用 ffmpeg 合并成一个 mp4。
 
-默认写到所在仓库根目录的 `data/download/videos/`。嵌在 media-factory 里时，这个根目录是工厂仓库。
+默认写到所在仓库根目录的 `data/download/videos/`。工作目录通过 MEDIA_ANALYSIS_WORKSPACE 指定。
 
 ## 支持平台
 

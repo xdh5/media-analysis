@@ -1,8 +1,12 @@
 """视频下载常量。"""
 
-from media_collector import workspace_root
+from dotenv import load_dotenv
 
-_STORAGE_ROOT = workspace_root()
+from media_analysis.config import PROJECT_ROOT
+
+load_dotenv(PROJECT_ROOT / ".env")
+
+_STORAGE_ROOT = PROJECT_ROOT
 DEFAULT_VIDEO_DIR = _STORAGE_ROOT / "data" / "download" / "videos"
 # 手动登录 Cookie 目录（Netscape 格式），<platform>.txt 优先于自动访客 Cookie。
 MANUAL_COOKIE_DIR = _STORAGE_ROOT / "data" / "download" / "cookies"
@@ -28,7 +32,7 @@ PLATFORM_REFERER = {
     "kuaishou": "https://www.kuaishou.com/",
 }
 
-# 对外返回的中文名（收集财经文案等调用方依赖"抖音"字面量）。
+# 对外返回的中文名（下载调用方依赖"抖音"字面量）。
 PLATFORM_NAMES = {
     "douyin": "抖音",
     "bilibili": "哔哩哔哩",
