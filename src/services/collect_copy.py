@@ -28,6 +28,8 @@ def collect_copy(share_text: str, cache_dir: str | Path, *, source: dict | None 
         "search_keyword": "author_homepage" if source else "direct_link",
         "search_rank": metadata.get("search_rank", 1),
         "author_name": metadata.get("author_name") or "未知作者",
+        "source_profile_url": metadata.get("profile_url", ""),
+        "sec_user_id": metadata.get("sec_user_id", ""),
         "published_at": metadata.get("published_at", ""),
         "caption": metadata.get("title") or downloaded.get("title") or "无文案",
         "transcript_raw": original,

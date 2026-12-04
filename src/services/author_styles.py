@@ -5,6 +5,11 @@ import json
 import re
 
 from importlib.resources import files
+from pathlib import Path
+from uuid import uuid4
+from ..infrastructure.collection import PROJECT_CACHE_ROOT
+from ..infrastructure.tasks import submit_task, AnalysisError
+from .collect_author_copies import collect_author_copies
 from ..infrastructure.author_styles import get_style, list_styles, set_default, save_local_style
 
 
@@ -37,10 +42,10 @@ def read_methodology(name):
     return _prompt(f"style-alchemy/{name}.md")
 
 
-def load_samples(author, samples, limit=40):
+def load_samples(author, samples):
     """校验宿主本次提供的完整样本。"""
-    if not author.strip() or not 5 <= limit <= 50:
-        raise ValueError("须指定作者，样本上限为5到50篇")
+    if not author.strip():
+        raise ValueError("须指定作者")
     rows = samples
     if not rows or len({row["id"] for row in rows}) != len(rows):
         raise ValueError("须提供完整且标识不重复的样本")
@@ -58,7 +63,7 @@ def load_samples(author, samples, limit=40):
     if len(identities) != 1:
         raise ValueError("名称对应多个作者，请使用具体主页或账号ID")
     identity = identities.pop()
-    records = sorted(rows, key=lambda row: row["id"], reverse=True)[:limit]
+    records = sorted(rows, key=lambda row: row["id"], reverse=True)
     metadata = records[0]["metadata"]
     display_name = metadata.get("author_name") or metadata.get("author") or author
     profile_id = "author-" + hashlib.sha256(identity.encode()).hexdigest()[:12]
@@ -69,17 +74,64 @@ def load_samples(author, samples, limit=40):
             "profile_id": profile_id, "sample_count": len(records), "sample_manifest": manifest, "samples": records}
 
 
-def prepare_style(author, samples, limit=40):
-    result = load_samples(author, samples, limit)
+def prepare_style(author, samples):
+    """共用样本校验与分析材料整理，附上完整方法和模板。"""
+    result = load_samples(author, samples)
     return {**result, "tag_samples": [tag_sample(row) for row in result["samples"]],
             "instructions": _prompt("author-style-distillation.md"),
             "methodology": json.loads(_prompt("style-alchemy/source.json")),
-            "references": [f"media-analysis://author-style/{name}" for name in ("analysis-framework", "style-profile-schema", "writing-skill-template")],
+            "references": {name: read_methodology(name) for name in ("analysis-framework", "style-profile-schema", "writing-skill-template")},
             "sample_quality": "少于15篇时按现有样本标注局限；ASR状态保留，不声称逐条校听"}
 
 
+def _prepare_homepage_style(profile_url: str, count: int, directory: Path, progress=None) -> dict:
+    """获取主页作品原文并保存本次蒸馏材料。"""
+    collected = collect_author_copies(profile_url, count, directory, progress=progress, only_new=False)
+    if len(collected["records"]) < 5:
+        raise AnalysisError("获取的完整作品不足5篇，无法准备风格分析", collected)
+    samples = [{
+        "id": row["aweme_id"], "title": row["caption"], "content": row["transcript_raw"],
+        "metadata": {
+            "source_profile_url": collected["profile_url"], "sec_user_id": collected["sec_user_id"],
+            "author_name": row["author_name"], "source_title": row["caption"],
+            "published_at": row["published_at"], "transcription_status": collected["transcription_status"],
+        },
+    } for row in collected["records"]]
+    prepared = prepare_style(collected["profile_url"], samples)
+    preparation_path = directory / "preparation.json"
+    result = {
+        **prepared, "preparation_path": str(preparation_path),
+        **{key: collected[key] for key in (
+            "requested_count", "selected_count", "collected_count", "reused_count", "completed", "failures",
+        )},
+    }
+    directory.mkdir(parents=True, exist_ok=True)
+    preparation_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    return result
+
+
+def start_style_preparation(profile_url: str, count: int) -> dict:
+    """提交主页蒸馏准备任务，复用作品采集和转写服务。"""
+    if count < 5:
+        raise ValueError("至少选择5篇作品")
+    run_id = f"author-style-{uuid4().hex}"
+    directory = PROJECT_CACHE_ROOT / "analysis" / run_id
+    return submit_task(
+        cache_dir=directory, run_id=run_id, step="prepare_author_style",
+        fn=lambda progress: _prepare_homepage_style(profile_url, count, directory, progress),
+    )
+
+
+def save_prepared_style(preparation_path: str, style_profile: dict, analysis_report: str,
+                        writing_skill: str, make_default: bool = False) -> dict:
+    """使用本次准备记录校验并保存结果，无需重复传作品样本。"""
+    prepared = json.loads(Path(preparation_path).read_text(encoding="utf-8"))
+    return save_style(prepared["profile_url"], prepared["samples"], style_profile,
+                      analysis_report, writing_skill, make_default)
+
+
 def save_style(author, samples, style_profile, analysis_report, writing_skill, make_default=False):
-    prepared = load_samples(author, samples, 50)
+    prepared = load_samples(author, samples)
     profile = dict(style_profile)
     if profile.get("profile_id") != prepared["profile_id"] or profile.get("sample_count") != prepared["sample_count"]:
         raise ValueError("风格标识和样本数须与准备结果一致")
