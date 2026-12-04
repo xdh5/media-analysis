@@ -13,19 +13,44 @@ def gather_douyin_works(progress=None) -> dict:
     if progress:
         progress("正在读取当前抖音账号的公开作品及原始指标")
     snapshot = read_creator_works(metrics_only=True)
-    details = {str(item["id"]): item.get("metrics") or {}
-               for response in snapshot["metrics"] for item in response["items"]}
+    details = {
+        str(item["id"]): item.get("metrics") or {}
+        for response in snapshot["metrics"]
+        for item in response["items"]
+    }
     works = []
     for work in snapshot["works"]:
         work_id = str(work["aweme_id"])
         timestamp = (work.get("timer") or {}).get("public_time") or work["create_time"]
-        works.append({
-            "work_id": work_id,
-            "title": work.get("item_title") or work.get("desc") or "",
-            "published_at": datetime.fromtimestamp(timestamp, BEIJING_TIMEZONE).isoformat(),
-            "duration_seconds": work["duration"] / 1000 if work.get("duration") else None,
-            "statistics": work.get("statistics"),
-            "metrics": details.get(work_id),
-        })
-    return {"observed_at": datetime.now(BEIJING_TIMEZONE).isoformat(),
-            "public_works": len(works), "works": works}
+        works.append(
+            {
+                "work_id": work_id,
+                "title": work.get("item_title") or work.get("desc") or "",
+                "published_at": datetime.fromtimestamp(
+                    timestamp, BEIJING_TIMEZONE
+                ).isoformat(),
+                "duration_seconds": work["duration"] / 1000
+                if work.get("duration")
+                else None,
+                "statistics": work.get("statistics"),
+                "metrics": details.get(work_id),
+            }
+        )
+    return {
+        "observed_at": datetime.now(BEIJING_TIMEZONE).isoformat(),
+        "public_works": len(works),
+        "works": works,
+    }
+
+
+def start_analysis() -> dict:
+    """提交当前授权账号的作品指标读取任务。"""
+    from media_analysis.config import PROJECT_CACHE_ROOT
+    from media_analysis.infrastructure.tasks import submit_task
+
+    return submit_task(
+        cache_dir=PROJECT_CACHE_ROOT / "analysis" / "douyin-analysis",
+        run_id="douyin-works",
+        step="collect_douyin_works",
+        fn=gather_douyin_works,
+    )

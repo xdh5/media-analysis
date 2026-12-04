@@ -1,6 +1,12 @@
-"""媒体分析包的命令行入口。"""
+"""启动媒体分析 MCP。"""
 
-from .mcp.__main__ import main
+
+def main():
+    """通过标准输入输出运行 FastMCP 服务。"""
+    from .mcp.server import mcp
+
+    mcp.run(transport="stdio", show_banner=False)
+
 
 if __name__ == "__main__":
     main()

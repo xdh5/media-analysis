@@ -1,8 +1,7 @@
 """注册抖音研究和四个平台热点工具。"""
 
-from mcp.server.fastmcp import FastMCP
+from fastmcp import FastMCP
 
-from .resources import register_resources
 
 mcp = FastMCP(
     "media-analysis",
@@ -20,7 +19,5 @@ mcp = FastMCP(
     "四个平台热点工具分别返回真实榜单、来源和采集时间，平台缺失数据不能视为共同热点。",
 )
 
-from .tools import register_tools
-
-register_tools()
-register_resources(mcp)
+# 导入工具模块时由装饰器完成注册。
+from .tools import authors, media, author_styles, hotspots

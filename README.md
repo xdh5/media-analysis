@@ -57,7 +57,7 @@ docker run --rm -i --env-file .env -v "${PWD}/data:/app/data" -v "${PWD}/cache:/
 ```text
 src/
 ├── mcp/              # 服务入口、工具注册与资源接口
-│   └── tools/        # 每个工具一个文件，说明用途、入参和出参
+│   └── tools/        # 按作者、媒体、风格与热点分组，说明各工具的入参和出参
 ├── services/         # 采集、转写和风格档案的业务操作
 ├── infrastructure/   # 平台请求、本地存储、后台任务和资源读取
 ├── schemas/          # 结构化数据模型
@@ -66,4 +66,4 @@ src/
 └── errors.py         # 业务错误
 ```
 
-工具以装饰器注册，类型注解自动生成接口 Schema。安装时将 `src/` 映射为 `media_analysis` 包，启动命令仍为 `python -m media_analysis`。
+工具使用 `fastmcp.FastMCP` 的装饰器注册，通过 `Depends` 注入业务服务；类型注解自动生成接口 Schema。安装时将 `src/` 映射为 `media_analysis` 包，启动命令仍为 `python -m media_analysis`。

@@ -4,8 +4,8 @@ import hashlib
 import json
 import re
 
-from media_analysis.infrastructure.resources import package_resource_path
-from ..infrastructure.author_styles import get_style, save_local_style
+from importlib.resources import files
+from ..infrastructure.author_styles import get_style, list_styles, set_default, save_local_style
 
 
 DIMENSIONS = ("title_craft", "opening_craft", "rhythm", "language_style", "ending_craft")
@@ -28,7 +28,7 @@ def tag_sample(record):
 
 
 def _prompt(name):
-    return package_resource_path("media_analysis", "prompts", name).read_text(encoding="utf-8")
+    return files("media_analysis").joinpath("prompts", name).read_text(encoding="utf-8")
 
 
 def read_methodology(name):

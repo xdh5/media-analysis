@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from media_analysis.config import PROJECT_CACHE_ROOT
-from media_analysis.infrastructure.resources import package_resource_path
+from importlib.resources import files
 from media_analysis.services.transcribe import transcribe
 from media_analysis.errors import AnalysisError
 
@@ -19,9 +19,7 @@ def transcribe_media(media_path: str, language: str, directory: Path) -> dict:
     result = {**recognized, "media_path": str(Path(media_path).resolve()),
               "transcription_path": str(record_path), "raw_text_path": str(raw_path),
               "status": "awaiting_host_correction", "needs_host_correction": True,
-              "correction_prompt": package_resource_path(
-                  "media_analysis", "prompts", "transcription-correction.md",
-              ).read_text(encoding="utf-8")}
+              "correction_prompt": files("media_analysis").joinpath("prompts", "transcription-correction.md").read_text(encoding="utf-8")}
     record_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     return result
 

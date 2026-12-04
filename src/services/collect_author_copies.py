@@ -2,13 +2,18 @@
 
 from pathlib import Path
 
-from media_analysis.services.list_author_works import list_author_works, resolve_author_profile
+from media_analysis.services.list_author_works import (
+    list_author_works,
+    resolve_author_profile,
+)
 from media_analysis.errors import AnalysisError
 from ..infrastructure.collection import list_saved_script_ids
 from .collect_copy import collect_copy
 
 
-def collect_author_copies(profile_url: str, count: int, cache_dir: str | Path, *, progress=None) -> dict:
+def collect_author_copies(
+    profile_url: str, count: int, cache_dir: str | Path, *, progress=None
+) -> dict:
     """选择指定条数的最新未入库视频，逐条处理并报告实际结果。"""
     if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= 300:
         raise AnalysisError("作品条数必须是 1 到 300 的整数")
@@ -31,15 +36,44 @@ def collect_author_copies(profile_url: str, count: int, cache_dir: str | Path, *
         if progress:
             progress(f"获取第{index}/{len(selected)}条作品：{work['aweme_id']}")
         try:
-            result = collect_copy(work["work_url"], root / work["aweme_id"],
-                                  source={**work, "search_rank": index})
+            result = collect_copy(
+                work["work_url"],
+                root / work["aweme_id"],
+                source={**work, "search_rank": index},
+            )
         except Exception as error:
             failures.append({"aweme_id": work["aweme_id"], "message": str(error)})
             continue
         records.extend(result["records"])
         saved_count += result["saved_count"]
         duplicate_count += result["duplicate_count"]
-    return {**author, "requested_count": count, "selected_count": len(selected),
-            "collected_count": len(records), "saved_count": saved_count, "duplicate_count": duplicate_count,
-            "completed": len(records) == count, "records": records,
-            "transcription_status": "原始转写，未校听", "failures": failures}
+    return {
+        **author,
+        "requested_count": count,
+        "selected_count": len(selected),
+        "collected_count": len(records),
+        "saved_count": saved_count,
+        "duplicate_count": duplicate_count,
+        "completed": len(records) == count,
+        "records": records,
+        "transcription_status": "原始转写，未校听",
+        "failures": failures,
+    }
+
+
+def start_author_collection(profile_url: str, count: int) -> dict:
+    """提交作者作品采集任务，由任务执行器记录进度。"""
+    import time
+    from media_analysis.config import PROJECT_CACHE_ROOT
+    from media_analysis.infrastructure.tasks import submit_task
+
+    run_id = f"run-{time.time_ns()}"
+    directory = PROJECT_CACHE_ROOT / "analysis" / run_id
+    return submit_task(
+        cache_dir=directory,
+        run_id=run_id,
+        step="collect_author_copies",
+        fn=lambda progress: collect_author_copies(
+            profile_url, count, directory, progress=progress
+        ),
+    )

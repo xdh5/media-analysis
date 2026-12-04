@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from urllib.parse import quote
 
 import requests
-from mcp.server.fastmcp.exceptions import ToolError
+from media_analysis.errors import AnalysisError
 
 SOURCES = {
     "zhihu": ("知乎", "热榜", "https://api.zhihu.com/topstory/hot-lists/total?limit=50"),
@@ -35,7 +35,7 @@ def _item(identifier, title, hot, url, *, tag=None):
 def _zhihu(response):
     payload = response.json()
     if "error" in payload:
-        raise ToolError(f"知乎接口返回 code={payload['error']['code']}：{payload['error'].get('message')}")
+        raise AnalysisError(f"知乎接口返回 code={payload['error']['code']}：{payload['error'].get('message')}")
     return [_item(row["target"]["id"], row["target"]["title"], row.get("detail_text"),
                   f"https://www.zhihu.com/question/{row['target']['id']}",
                   tag=row.get("card_label", {}).get("type")) for row in payload["data"]]
@@ -44,7 +44,7 @@ def _zhihu(response):
 def _douyin(response):
     payload = response.json()
     if payload["status_code"] != 0:
-        raise ToolError(f"抖音接口返回 code={payload['status_code']}")
+        raise AnalysisError(f"抖音接口返回 code={payload['status_code']}")
     return [_item(row["sentence_id"], row["word"], row.get("hot_value"),
                   f"https://www.douyin.com/hot/{row['sentence_id']}") for row in payload["data"]["word_list"]]
 
@@ -52,7 +52,7 @@ def _douyin(response):
 def _bilibili(response):
     payload = response.json()
     if payload["code"] != 0:
-        raise ToolError(f"B站接口返回 code={payload['code']}：{payload.get('message')}")
+        raise AnalysisError(f"B站接口返回 code={payload['code']}：{payload.get('message')}")
     return [_item(row["hot_id"], row["show_name"], row.get("heat_score"),
                   f"https://search.bilibili.com/all?keyword={quote(row['keyword'], safe='')}") for row in payload["list"]]
 
@@ -66,7 +66,7 @@ def _kuaishou(response):
     rank_key = next(key for key in state["ROOT_QUERY"] if key.startswith("visionHotRank("))
     ranking = state[state["ROOT_QUERY"][rank_key]["id"]]
     if ranking["result"] != 1:
-        raise ToolError(f"快手热榜返回 result={ranking['result']}")
+        raise AnalysisError(f"快手热榜返回 result={ranking['result']}")
     items = []
     for reference in ranking["items"]:
         row = state[reference["id"]]
@@ -93,11 +93,11 @@ def fetch_hotspots(platform, limit):
     except requests.RequestException as exc:
         status = exc.response.status_code if exc.response is not None else None
         reason = f"HTTP {status}" if status else type(exc).__name__
-        raise ToolError(f"{name}热点请求失败：{reason}") from exc
+        raise AnalysisError(f"{name}热点请求失败：{reason}") from exc
     except (ValueError, KeyError, IndexError, StopIteration, TypeError) as exc:
-        raise ToolError(f"{name}未返回可识别的热榜，页面或接口结构需要核查") from exc
+        raise AnalysisError(f"{name}未返回可识别的热榜，页面或接口结构需要核查") from exc
     if not items:
-        raise ToolError(f"{name}返回空榜单，不能确认当前热点")
+        raise AnalysisError(f"{name}返回空榜单，不能确认当前热点")
     ranked = [{"rank": index, **item} for index, item in enumerate(items, 1)]
     return {"platform": platform, "name": name, "board": board, "source_url": url,
             "fetched_at": datetime.now(timezone.utc).isoformat(), "total": len(items),
