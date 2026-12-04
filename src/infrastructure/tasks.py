@@ -29,6 +29,13 @@ _registry_lock = threading.Lock()
 _run_locks: dict[str, threading.Lock] = {}
 
 
+class AnalysisError(Exception):
+    def __init__(self, message: str, details: dict | None = None):
+        super().__init__(message)
+        self.message = message
+        self.details = details or {}
+
+
 class TaskNotFoundError(Exception):
     """轮询时找不到任务文件。"""
 
@@ -49,7 +56,12 @@ class TaskAlreadyRunningError(Exception):
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    return (
+        datetime.now(timezone.utc)
+        .replace(microsecond=0)
+        .isoformat()
+        .replace("+00:00", "Z")
+    )
 
 
 def tasks_dir(cache_dir: Path) -> Path:
@@ -91,7 +103,11 @@ def _find_running_task(base: Path, run_id: str, step: str) -> dict | None:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
-        if data.get("run_id") == run_id and data.get("step") == step and data.get("status") == STATUS_RUNNING:
+        if (
+            data.get("run_id") == run_id
+            and data.get("step") == step
+            and data.get("status") == STATUS_RUNNING
+        ):
             data = _read_task(path)
             if data["status"] == STATUS_RUNNING:
                 return data
@@ -105,8 +121,12 @@ def _write_task(path: Path, data: dict) -> None:
     temporary_path = None
     try:
         with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", dir=path.parent,
-            prefix=f".{path.name}.", suffix=".tmp", delete=False,
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
         ) as temporary:
             temporary_path = Path(temporary.name)
             temporary.write(text)
@@ -116,7 +136,7 @@ def _write_task(path: Path, data: dict) -> None:
                 os.replace(temporary_path, path)
                 break
             except PermissionError:
-                if os.name != 'nt' or attempt == 5:
+                if os.name != "nt" or attempt == 5:
                     raise
                 time.sleep(0.05 * (attempt + 1))
     finally:
@@ -201,7 +221,8 @@ def _submit_task(base: Path, run_id: str, step: str, fn: Callable[..., dict]) ->
             trace = traceback.format_exc()
             print(
                 f"[后台任务失败] {task_id} step={step} {type(extra).__name__}: {extra}\n{trace}",
-                file=sys.stderr, flush=True,
+                file=sys.stderr,
+                flush=True,
             )
             data = json.loads(path.read_text(encoding="utf-8"))
             data["status"] = STATUS_FAILED

@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.scripts]
-media-analysis = "media_analysis.__main__:main"
+media-analysis = "media_analysis.mcp.server:main"
 
 [tool.hatch.build.targets.wheel]
 only-include = ["src"]

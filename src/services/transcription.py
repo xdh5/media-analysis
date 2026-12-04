@@ -3,10 +3,10 @@
 import json
 from pathlib import Path
 
-from media_analysis.config import PROJECT_CACHE_ROOT
+from media_analysis.infrastructure.collection import PROJECT_CACHE_ROOT
 from importlib.resources import files
 from media_analysis.services.transcribe import transcribe
-from media_analysis.errors import AnalysisError
+from media_analysis.infrastructure.tasks import AnalysisError
 
 
 def transcribe_media(media_path: str, language: str, directory: Path) -> dict:

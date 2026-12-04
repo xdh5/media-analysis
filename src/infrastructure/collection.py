@@ -3,7 +3,19 @@
 import json
 import sqlite3
 from contextlib import contextmanager
-from media_analysis.config import PROJECT_DATA_ROOT
+
+
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv(Path.cwd() / ".env")
+PROJECT_ROOT = (
+    Path(os.getenv("MEDIA_ANALYSIS_WORKSPACE", Path.cwd())).expanduser().resolve()
+)
+load_dotenv(PROJECT_ROOT / ".env")
+PROJECT_DATA_ROOT = PROJECT_ROOT / "data"
+PROJECT_CACHE_ROOT = PROJECT_ROOT / "cache"
 
 
 @contextmanager
@@ -29,23 +41,38 @@ def database():
 def list_source_authors() -> list[dict]:
     """按添加顺序返回作者名单。"""
     with database() as connection:
-        return [dict(row) for row in connection.execute("SELECT * FROM authors ORDER BY created_at, sec_user_id")]
+        return [
+            dict(row)
+            for row in connection.execute(
+                "SELECT * FROM authors ORDER BY created_at, sec_user_id"
+            )
+        ]
 
 
-def add_source_author(*, sec_user_id: str, profile_url: str, display_name: str = "") -> dict:
+def add_source_author(
+    *, sec_user_id: str, profile_url: str, display_name: str = ""
+) -> dict:
     """保存作者主页和显示名。"""
     with database() as connection:
-        connection.execute("INSERT INTO authors(sec_user_id,profile_url,display_name) VALUES(?,?,?) "
-                           "ON CONFLICT(sec_user_id) DO UPDATE SET profile_url=excluded.profile_url, "
-                           "display_name=excluded.display_name,updated_at=CURRENT_TIMESTAMP",
-                           (sec_user_id, profile_url, display_name))
-        return dict(connection.execute("SELECT * FROM authors WHERE sec_user_id=?", (sec_user_id,)).fetchone())
+        connection.execute(
+            "INSERT INTO authors(sec_user_id,profile_url,display_name) VALUES(?,?,?) "
+            "ON CONFLICT(sec_user_id) DO UPDATE SET profile_url=excluded.profile_url, "
+            "display_name=excluded.display_name,updated_at=CURRENT_TIMESTAMP",
+            (sec_user_id, profile_url, display_name),
+        )
+        return dict(
+            connection.execute(
+                "SELECT * FROM authors WHERE sec_user_id=?", (sec_user_id,)
+            ).fetchone()
+        )
 
 
 def remove_source_author(sec_user_id: str) -> dict:
     """删除作者名单中的一位作者。"""
     with database() as connection:
-        row = connection.execute("SELECT * FROM authors WHERE sec_user_id=?", (sec_user_id,)).fetchone()
+        row = connection.execute(
+            "SELECT * FROM authors WHERE sec_user_id=?", (sec_user_id,)
+        ).fetchone()
         if row is None:
             raise ValueError("作者不存在")
         connection.execute("DELETE FROM authors WHERE sec_user_id=?", (sec_user_id,))
@@ -63,7 +90,13 @@ def save_transcribed_scripts(records: list[dict]) -> dict:
     inserted = 0
     with database() as connection:
         for record in records:
-            cursor = connection.execute("INSERT OR IGNORE INTO scripts(aweme_id,payload) VALUES(?,?)",
-                                        (record["aweme_id"], json.dumps(record, ensure_ascii=False)))
+            cursor = connection.execute(
+                "INSERT OR IGNORE INTO scripts(aweme_id,payload) VALUES(?,?)",
+                (record["aweme_id"], json.dumps(record, ensure_ascii=False)),
+            )
             inserted += cursor.rowcount
-    return {"records": records, "inserted_count": inserted, "duplicate_count": len(records) - inserted}
+    return {
+        "records": records,
+        "inserted_count": inserted,
+        "duplicate_count": len(records) - inserted,
+    }

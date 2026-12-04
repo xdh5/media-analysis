@@ -15,7 +15,7 @@ from pathlib import Path
 
 import requests
 from dotenv import load_dotenv
-from media_analysis.config import PROJECT_ROOT
+from media_analysis.infrastructure.collection import PROJECT_ROOT
 
 from ._a_bogus import ABogusPureSigner
 from ._errors import AuthorWorksError, InvalidParameterError

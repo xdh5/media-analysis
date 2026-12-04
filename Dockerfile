@@ -6,4 +6,4 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED
 COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY src/ src/
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-editable --no-dev
-CMD ["python", "-m", "media_analysis"]
+CMD ["python", "-m", "media_analysis.mcp.server"]

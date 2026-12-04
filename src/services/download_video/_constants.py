@@ -2,7 +2,7 @@
 
 from dotenv import load_dotenv
 
-from media_analysis.config import PROJECT_ROOT
+from media_analysis.infrastructure.collection import PROJECT_ROOT
 
 load_dotenv(PROJECT_ROOT / ".env")
 

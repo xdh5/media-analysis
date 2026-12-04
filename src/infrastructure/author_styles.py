@@ -3,7 +3,7 @@
 import json
 from datetime import datetime, timezone
 
-from media_analysis.config import PROJECT_DATA_ROOT
+from media_analysis.infrastructure.collection import PROJECT_DATA_ROOT
 
 STYLE_ROOT = PROJECT_DATA_ROOT / "author-styles"
 

@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from urllib.parse import quote
 
 import requests
-from media_analysis.errors import AnalysisError
+from media_analysis.infrastructure.tasks import AnalysisError
 
 SOURCES = {
     "zhihu": ("知乎", "热榜", "https://api.zhihu.com/topstory/hot-lists/total?limit=50"),

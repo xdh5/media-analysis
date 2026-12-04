@@ -19,5 +19,18 @@ mcp = FastMCP(
     "四个平台热点工具分别返回真实榜单、来源和采集时间，平台缺失数据不能视为共同热点。",
 )
 
-# 导入工具模块时由装饰器完成注册。
+# 工具模块接收当前服务实例，通过装饰器完成注册。
 from .tools import authors, media, author_styles, hotspots
+
+
+for module in (authors, media, author_styles, hotspots):
+    module.register_tools(mcp)
+
+
+def main():
+    """通过标准输入输出启动媒体分析工具。"""
+    mcp.run(transport="stdio", show_banner=False)
+
+
+if __name__ == "__main__":
+    main()

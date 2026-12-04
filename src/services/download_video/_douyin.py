@@ -79,7 +79,7 @@ def _expand_short_url(session: requests.Session, url: str) -> str:
 def _cookie_jar() -> dict[str, str]:
     """读取工厂采集配置。"""
     from dotenv import load_dotenv
-    from media_analysis.config import PROJECT_ROOT
+    from media_analysis.infrastructure.collection import PROJECT_ROOT
 
     load_dotenv(PROJECT_ROOT / ".env")
     raw = os.getenv("DY_COOKIES", "").strip()

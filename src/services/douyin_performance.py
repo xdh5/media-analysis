@@ -45,7 +45,7 @@ def gather_douyin_works(progress=None) -> dict:
 
 def start_analysis() -> dict:
     """提交当前授权账号的作品指标读取任务。"""
-    from media_analysis.config import PROJECT_CACHE_ROOT
+    from media_analysis.infrastructure.collection import PROJECT_CACHE_ROOT
     from media_analysis.infrastructure.tasks import submit_task
 
     return submit_task(

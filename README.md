@@ -36,7 +36,7 @@ docker build -t media-analysis .
 docker run --rm -i --env-file .env -v "${PWD}/data:/app/data" -v "${PWD}/cache:/app/cache" media-analysis
 ```
 
-也可以使用本机 Python 3.12 与 FFmpeg，通过 `uv sync --locked --no-editable` 安装，再以 `uv run --locked --no-editable python -m media_analysis` 启动。
+也可以使用本机 Python 3.12 与 FFmpeg，通过 `uv sync --locked --no-editable` 安装，再以 `uv run --locked --no-editable python -m media_analysis.mcp.server` 启动。
 
 ## 💬 这样告诉 Agent
 
@@ -61,9 +61,7 @@ src/
 ├── services/         # 采集、转写和风格档案的业务操作
 ├── infrastructure/   # 平台请求、本地存储、后台任务和资源读取
 ├── schemas/          # 结构化数据模型
-├── prompts/          # 宿主使用的提示词和方法参考
-├── config.py         # 工作目录和环境变量
-└── errors.py         # 业务错误
+└── prompts/          # 宿主使用的提示词和方法参考
 ```
 
-工具使用 `fastmcp.FastMCP` 的装饰器注册，通过 `Depends` 注入业务服务；类型注解自动生成接口 Schema。安装时将 `src/` 映射为 `media_analysis` 包，启动命令仍为 `python -m media_analysis`。
+工具使用 `fastmcp.FastMCP` 的装饰器注册，通过 `Depends` 注入业务服务；类型注解自动生成接口 Schema。安装时将 `src/` 映射为 `media_analysis` 包，启动命令仍为 `python -m media_analysis.mcp.server`。

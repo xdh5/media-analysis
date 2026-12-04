@@ -1,9 +1,9 @@
 """媒体下载、转写和校对保存的业务操作。"""
 
 from uuid import uuid4
-from media_analysis.config import PROJECT_CACHE_ROOT
+from media_analysis.infrastructure.collection import PROJECT_CACHE_ROOT
 from media_analysis.infrastructure.tasks import submit_task
-from media_analysis.errors import AnalysisError
+from media_analysis.infrastructure.tasks import AnalysisError
 from .download_video import download
 from .transcription import transcribe_media, save_corrected_transcription
 

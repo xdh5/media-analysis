@@ -5,7 +5,7 @@ import os
 import requests
 from dotenv import load_dotenv
 
-from media_analysis.config import PROJECT_ROOT
+from media_analysis.infrastructure.collection import PROJECT_ROOT
 from media_analysis.services.list_author_works._profile import get_profile
 
 

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from media_analysis.services.transcribe import transcribe
 from media_analysis.services.download_video import download
-from media_analysis.errors import AnalysisError
+from media_analysis.infrastructure.tasks import AnalysisError
 from ..infrastructure.collection import save_transcribed_scripts
 
 

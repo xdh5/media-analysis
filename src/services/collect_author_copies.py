@@ -6,7 +6,7 @@ from media_analysis.services.list_author_works import (
     list_author_works,
     resolve_author_profile,
 )
-from media_analysis.errors import AnalysisError
+from media_analysis.infrastructure.tasks import AnalysisError
 from ..infrastructure.collection import list_saved_script_ids
 from .collect_copy import collect_copy
 
@@ -64,7 +64,7 @@ def collect_author_copies(
 def start_author_collection(profile_url: str, count: int) -> dict:
     """提交作者作品采集任务，由任务执行器记录进度。"""
     import time
-    from media_analysis.config import PROJECT_CACHE_ROOT
+    from media_analysis.infrastructure.collection import PROJECT_CACHE_ROOT
     from media_analysis.infrastructure.tasks import submit_task
 
     run_id = f"run-{time.time_ns()}"
